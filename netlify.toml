@@ -10,3 +10,21 @@
   from = "/founding-member-welcome"
   to = "/founding-member-welcome.html"
   status = 200
+
+# ── Short tracked links for Instagram ──
+# Each short address forwards to the homepage with tracking tags, so sign-ups
+# show where they came from. 302 = temporary, so the targets can be changed later.
+[[redirects]]
+  from = "/join"
+  to = "/?utm_source=instagram&utm_medium=bio&utm_campaign=pinned-post"
+  status = 302
+
+[[redirects]]
+  from = "/story"
+  to = "/?utm_source=instagram&utm_medium=stories&utm_campaign=waitlist"
+  status = 302
+
+[[redirects]]
+  from = "/72h"
+  to = "/?utm_source=instagram&utm_medium=stories&utm_campaign=72h-offer"
+  status = 302
