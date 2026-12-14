@@ -975,6 +975,35 @@
     form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  // ── Sign-up source tracking ──
+  // Links like femsource.netlify.app/?utm_source=instagram&utm_medium=stories&utm_campaign=waitlist
+  // are remembered in this browser (latest tagged link wins), so the sign-up email
+  // says where the person came from even if they sign up on a later visit.
+  var SOURCE_KEY = 'fs_signup_source';
+  (function rememberSource() {
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+      var found = {};
+      var any = false;
+      keys.forEach(function(k) {
+        var v = params.get(k);
+        if (v) { found[k] = v.slice(0, 100); any = true; }
+      });
+      if (any) {
+        found.landed_at = new Date().toISOString();
+        localStorage.setItem(SOURCE_KEY, JSON.stringify(found));
+      }
+    } catch (err) { /* private browsing etc. — tracking is optional */ }
+  })();
+
+  function getSignupSource() {
+    var source = {};
+    try { source = JSON.parse(localStorage.getItem(SOURCE_KEY)) || {}; } catch (err) {}
+    source.referrer = (document.referrer || '').slice(0, 200);
+    return source;
+  }
+
   function handleWaitlistSubmit(e) {
     e.preventDefault();
 
@@ -1004,7 +1033,8 @@
       topics: topics,
       hcp: hcpEl ? hcpEl.value : '',
       age: ageEl ? ageEl.value : '',
-      location: locationEl ? locationEl.value : ''
+      location: locationEl ? locationEl.value : '',
+      source: getSignupSource()
     };
 
     fetch('/.netlify/functions/subscribe', {
